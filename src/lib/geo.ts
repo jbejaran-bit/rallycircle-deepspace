@@ -70,7 +70,7 @@ export function formatDistanceMiles(miles: number): string {
 
 /** Normalise free-text place/court names for matching (case + whitespace). */
 export function normalizePlaceName(value: string): string {
-  return value.trim().toLowerCase().replace(/\s+/g, ' ')
+  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ')
 }
 
 /** Case-insensitive substring match used by the area filter. */

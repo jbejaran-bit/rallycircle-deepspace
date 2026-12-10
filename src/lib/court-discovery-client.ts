@@ -17,6 +17,7 @@ import type { DiscoveredCourt, GeocodedPlace } from './osm'
 export interface NearbyCourtsResponse {
   courts: DiscoveredCourt[]
   count: number
+  totalCount?: number
   source: string
   attribution: string
   cached: boolean
@@ -67,6 +68,7 @@ function isNearbyResponse(value: unknown): value is NearbyCourtsResponse {
     Array.isArray(r.courts) &&
     r.courts.every(isDiscoveredCourt) &&
     typeof r.count === 'number' &&
+    (r.totalCount === undefined || (typeof r.totalCount === 'number' && Number.isSafeInteger(r.totalCount) && r.totalCount >= r.count)) &&
     typeof r.attribution === 'string' &&
     typeof r.cached === 'boolean'
   )

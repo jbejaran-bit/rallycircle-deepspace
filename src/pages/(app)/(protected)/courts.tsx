@@ -82,7 +82,9 @@ function NearbyCourts({ active }: { active: boolean }) {
       setMessage(
         sorted.length === 0
           ? 'No tennis courts are mapped in OpenStreetMap within this radius. Try a larger radius or another city or neighbourhood.'
-          : `${sorted.length} court${sorted.length === 1 ? '' : 's'} found within ${radius} km (straight-line distance).`,
+          : result.totalCount !== undefined && result.totalCount > sorted.length
+            ? `${sorted.length} nearest courts and facilities shown out of ${result.totalCount} mapped results. Search a smaller area to see more local venues.`
+            : `${sorted.length} court${sorted.length === 1 ? '' : 's'} found within ${radius} km (straight-line distance).`,
       )
     } catch (cause) {
       if (signal.aborted) return
@@ -204,6 +206,10 @@ function NearbyCourts({ active }: { active: boolean }) {
           <Search size={16} /> {searchingPlaces ? 'Searching…' : 'Search place'}
         </button>
       </form>
+      <div className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white/80">
+        <p>Missing your court? Create a rally using its venue name and public street address, even if it is not on the map.</p>
+        <Link to={`/rallies?${new URLSearchParams({ create: '1', courtArea: locationLabel.slice(0, 100) })}`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#d7fc83] underline underline-offset-4">Use a different court or address</Link>
+      </div>
       {places.length > 0 && (
         <ul className="space-y-2" aria-label="Matching places">
           {places.map(place => (
