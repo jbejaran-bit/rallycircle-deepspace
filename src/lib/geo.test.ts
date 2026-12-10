@@ -93,6 +93,11 @@ describe('matchesArea', () => {
     expect(matchesArea('Schenley Park, Pittsburgh', 'oakland')).toBe(false)
   })
 
+  it('matches accented and unaccented city names', () => {
+    expect(matchesArea('Club de Tenis, Cádiz', 'cadiz')).toBe(true)
+    expect(matchesArea('Málaga', 'MALAGA')).toBe(true)
+  })
+
   it('treats an empty query as matching everything', () => {
     expect(matchesArea('Anywhere', '')).toBe(true)
     expect(matchesArea('Anywhere', '   ')).toBe(true)

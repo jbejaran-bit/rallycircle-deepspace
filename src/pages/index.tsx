@@ -5,7 +5,7 @@ import './landing.css'
 
 const features = [
   { title: 'Find a game', text: 'Browse real sessions by date, area, format and skill level.', to: '/games', Icon: Radio },
-  { title: 'Explore courts', text: 'Search tennis courts in any city, or explore our featured Pittsburgh collection.', to: '/courts', Icon: MapPin },
+  { title: 'Explore courts', text: 'Explore tennis courts across the United States and beyond, with quick city searches.', to: '/courts', Icon: MapPin },
   { title: 'Make a plan', text: 'Invite your group, track RSVPs and add confirmed sessions to your calendar.', to: '/rallies?create=1', Icon: CalendarDays },
 ]
 

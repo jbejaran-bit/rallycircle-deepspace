@@ -12,7 +12,10 @@ describe('buildOverpassQuery', () => {
   it('queries tennis pitches around a point with a metre radius', () => {
     const query = buildOverpassQuery({ lat: 40.44, lng: -79.95 }, 10)
     expect(query).toContain('[out:json][timeout:25]')
-    expect(query).toContain('nwr["leisure"="pitch"]["sport"~"tennis"](around:10000,40.44,-79.95)')
+    expect(query).toContain('["leisure"~"^(pitch|sports_centre|sports_hall|stadium)$"]')
+    expect(query).toContain('["club"="sport"]')
+    expect(query).toContain('["sport"~"(^|;)[ ]*tennis[ ]*(;|$)"]')
+    expect(query).toContain('around:10000,40.44,-79.95')
     expect(query).toContain('out center;')
   })
 })
@@ -58,6 +61,14 @@ describe('parseOverpassResponse', () => {
     // Untagged attributes are absent, never invented.
     expect(courts[2].surface).toBeUndefined()
     expect(courts[2].lights).toBeUndefined()
+  })
+
+  it('retains named tennis centres and labels unnamed facilities honestly', () => {
+    const facilities = parseOverpassResponse({ elements: [
+      { ...node, id: 500, tags: { leisure: 'sports_centre', sport: 'tennis', name: 'Club de Tenis' } },
+      { ...node, id: 501, tags: { club: 'sport', sport: 'tennis' } },
+    ] })
+    expect(facilities.map(c => c.name)).toEqual(['Club de Tenis', 'Unnamed tennis facility'])
   })
 
   it('skips elements without usable coordinates and unknown types', () => {
