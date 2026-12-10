@@ -24,7 +24,8 @@ describe('court discovery', () => {
     expect(html).toContain('aria-label="Pittsburgh courts"')
     expect(html).toContain('aria-pressed="true"')
     expect(html).toContain('Schenley Oval Tennis Courts')
-    const rallyLink = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&')).find(href => href.startsWith('/rallies?'))!
+    expect(html).toContain('Use a different court or address')
+    const rallyLink = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&')).find(href => href.startsWith('/rallies?') && new URL(href, 'https://rally.example').searchParams.get('court') === 'schenley')!
     const rally = new URL(rallyLink, 'https://rally.example')
     expect(rally.searchParams.get('court')).toBe('schenley')
     expect(rally.searchParams.get('lat')).toBe(String(courts[0].lat))
