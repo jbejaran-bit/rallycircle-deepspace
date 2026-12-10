@@ -1,5 +1,5 @@
 {
-  "name": "rallycircle-cmu-2026",
+  "name": "rallycircle-espana",
   "version": "0.0.1",
   "engines": {
     "node": ">=22.15.0 <23 || >=24 <25 || >=26 <27",
@@ -14,7 +14,7 @@
     "dev": "deepspace dev start",
     "build": "vite build",
     "login": "deepspace auth login",
-    "deploy": "deepspace deploy",
+    "deploy": "node scripts/require-spain-app.mjs && deepspace deploy",
     "undeploy": "deepspace app undeploy",
     "add": "deepspace add",
     "test": "deepspace test run",

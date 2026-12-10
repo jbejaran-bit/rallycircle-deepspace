@@ -8,9 +8,9 @@ export interface NavItem {
 }
 
 export const nav: NavItem[] = [
-  { path: '/dashboard', label: 'Dashboard' },
-  { path: '/courts', label: 'Courts' },
-  { path: '/games', label: 'Find Games' },
-  { path: '/rallies', label: 'Rallies' },
-  { path: '/settings', label: 'Account' },
+  { path: '/dashboard', label: 'Mi panel' },
+  { path: '/courts', label: 'Pistas' },
+  { path: '/games', label: 'Buscar partidos' },
+  { path: '/rallies', label: 'Mis partidos' },
+  { path: '/settings', label: 'Cuenta' },
 ]
