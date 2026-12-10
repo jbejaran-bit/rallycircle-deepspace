@@ -82,7 +82,9 @@ function NearbyCourts({ active }: { active: boolean }) {
       setMessage(
         sorted.length === 0
           ? 'No hay pistas registradas en este radio. Amplía el radio o prueba otra ciudad.'
-          : `${sorted.length} court${sorted.length === 1 ? '' : 's'} found within ${radius} km (straight-line distance).`,
+          : result.totalCount !== undefined && result.totalCount > sorted.length
+            ? `Se muestran las ${sorted.length} pistas e instalaciones más cercanas de ${result.totalCount} resultados. Busca una zona más pequeña para ver más pistas locales.`
+            : `${sorted.length} pistas e instalaciones encontradas en ${radius} km (distancia en línea recta).`,
       )
     } catch (cause) {
       if (signal.aborted) return
@@ -204,6 +206,10 @@ function NearbyCourts({ active }: { active: boolean }) {
           <Search size={16} /> {searchingPlaces ? 'Buscando…' : 'Buscar lugar'}
         </button>
       </form>
+      <div className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white/80">
+        <p>¿No encuentras tu pista? Organiza un partido con el nombre del club y su dirección pública, aunque no esté en el mapa.</p>
+        <Link to={`/rallies?${new URLSearchParams({ create: '1', courtArea: locationLabel.slice(0, 100) })}`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#d7fc83] underline underline-offset-4">Añadir una pista o dirección al partido</Link>
+      </div>
       {places.length > 0 && (
         <ul className="space-y-2" aria-label="Lugares encontrados">
           {places.map(place => (

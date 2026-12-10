@@ -35,7 +35,7 @@
 import type { Hono } from 'hono'
 import type { AppContext } from '../../worker'
 import { buildNominatimUrl, buildOverpassQuery, OVERPASS_ENDPOINT, parseNominatimResponse, parseOverpassResponse } from '../lib/osm'
-import { clampRadiusKm, isValidLatLng, type LatLng } from '../lib/geo'
+import { clampRadiusKm, haversineMiles, isValidLatLng, type LatLng } from '../lib/geo'
 import type { VerifyResult } from 'deepspace/worker'
 
 export type AuthResolver = (req: Request, env: AppContext['Bindings']) => Promise<VerifyResult | null>
@@ -44,7 +44,7 @@ export const COURT_SEARCH_TTL_MS = 10 * 60 * 1000
 export const COURT_CACHE_MAX_ENTRIES = 50
 export const GEOCODER_MIN_GAP_MS = 1100
 export const UPSTREAM_TIMEOUT_MS = 20_000
-export const MAX_COURTS_PER_SEARCH = 100
+export const MAX_COURTS_PER_SEARCH = 500
 
 const USER_AGENT =
   'RallyCircle/0.0.1 (tennis session planner; https://github.com/jbejaran-bit/rallycircle-deepspace)'
@@ -53,6 +53,7 @@ const REFERER = 'https://github.com/jbejaran-bit/rallycircle-deepspace'
 export interface CourtCacheEntry {
   at: number
   courts: Awaited<ReturnType<typeof parseOverpassResponse>>
+  totalCount?: number
 }
 
 export interface CourtCache {
@@ -189,6 +190,7 @@ export function registerCourtDiscoveryRoutes(
       return c.json({
         courts: cached.courts,
         count: cached.courts.length,
+        totalCount: cached.totalCount ?? cached.courts.length,
         source: 'openstreetmap',
         attribution: '© OpenStreetMap contributors',
         cached: true,
@@ -196,11 +198,13 @@ export function registerCourtDiscoveryRoutes(
     }
 
     try {
-      const courts = (await fetchOverpass(center, radiusKm, fetchFn)).slice(0, MAX_COURTS_PER_SEARCH)
-      cache.set(key, { at: now(), courts })
+      const all = await fetchOverpass(center, radiusKm, fetchFn)
+      const courts = all.sort((a, b) => haversineMiles(center, a) - haversineMiles(center, b) || a.id.localeCompare(b.id)).slice(0, MAX_COURTS_PER_SEARCH)
+      cache.set(key, { at: now(), courts, totalCount: all.length })
       return c.json({
         courts,
         count: courts.length,
+        totalCount: all.length,
         source: 'openstreetmap',
         attribution: '© OpenStreetMap contributors',
         cached: false,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { combinePlaceChoices, placeArea, placeFromCourt, placeFromGeocoder, placePrefill } from './rally-place-selection'
+import { combinePlaceChoices, nameVenueAtAddress, placeArea, placeFromCourt, placeFromGeocoder, placePrefill } from './rally-place-selection'
 import { parseRallyPlace } from './rally-place'
 
 describe('location selections', () => {
@@ -8,6 +8,13 @@ describe('location selections', () => {
     expect(value).toMatchObject({ name: 'Court One', lat: -33.8688, lng: 151.2093, source: 'nominatim' })
     expect(value.address.length).toBe(400)
     expect(placeArea(value).startsWith('City')).toBe(true)
+  })
+  it('lets a player name a missing venue at a verified address without losing its pin', () => {
+    const address = placeFromGeocoder({ displayName: '10 Calle Real, Cádiz, España', lat: 36.53, lng: -6.29 })!
+    expect(nameVenueAtAddress(address, '  Club de Tenis Local  ')).toEqual({ ...address, name: 'Club de Tenis Local' })
+    expect(nameVenueAtAddress(address, ' ')).toBeNull()
+    expect(nameVenueAtAddress(address, 'a'.repeat(101))).toBeNull()
+    expect(nameVenueAtAddress({ ...address, source: 'osm' }, 'Other')).toBeNull()
   })
   it('rejects out-of-range geocoded coordinates', () => {
     expect(placeFromGeocoder({ displayName: 'Bad result', lat: 91, lng: 0 })).toBeNull()

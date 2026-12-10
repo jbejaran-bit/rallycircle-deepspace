@@ -25,6 +25,13 @@ export function combinePlaceChoices(origin: RallyPlace, courts: readonly RallyPl
   return [...choices.values()]
 }
 
+/** Rename a user-confirmed public address without losing its geocoded pin. */
+export function nameVenueAtAddress(place: RallyPlace, name: string): RallyPlace | null {
+  if (place.source !== 'nominatim' || !isRallyPlace(place)) return null
+  const renamed = { ...place, name: name.trim() }
+  return isRallyPlace(renamed) ? renamed : null
+}
+
 export function placeArea(place: RallyPlace): string {
   const parts = place.address.split(',').map(part => part.trim()).filter(Boolean)
   if (parts[0]?.toLowerCase() === place.name.toLowerCase() && parts.length > 1) parts.shift()
