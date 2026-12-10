@@ -297,7 +297,7 @@ export default function CourtsPage() {
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-8">
         <header>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{isSpain() ? "Encuentra una pista" : "Find a court"}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">{isSpain() ? 'Encuentra pistas de tenis en cualquier ciudad de España con OpenStreetMap. Organiza un partido donde quieras.' : 'Discover courts across the United States and beyond. Choose a city, use your location, or explore our featured Pittsburgh collection.'}</p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">{isSpain() ? 'Encuentra pistas de tenis en cualquier ciudad de España con OpenStreetMap. Organiza un partido donde quieras.' : 'Search any city or neighbourhood for tennis courts across the United States and beyond. Choose a city, use your location, or explore our featured Pittsburgh collection.'}</p>
         </header>
         {!isSpain() && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Court sources" onKeyDown={event => {
           if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
