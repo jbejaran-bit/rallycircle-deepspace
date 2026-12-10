@@ -273,7 +273,7 @@ export const ES_CITIES: readonly CityPreset[] = [
     "lng": -16.2518
   }
 ]
-export const EDITION: Edition = 'us'
+export const EDITION: Edition = 'es'
 export const isSpain = (edition: Edition = EDITION) => edition === 'es'
 export function citiesFor(edition: Edition = EDITION): readonly CityPreset[] { return isSpain(edition) ? ES_CITIES : US_CITIES }
 export function cityLabel(city: CityPreset): string { return city.city + ', ' + city.region + ', ' + city.country }

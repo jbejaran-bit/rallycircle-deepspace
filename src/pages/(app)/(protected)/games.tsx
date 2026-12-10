@@ -147,17 +147,17 @@ export function GamesDiscovery({
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8 lg:py-10">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#d7fc83]">Find your hitting partners</p>
-            <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Find a game</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Find rallies in any city by court or area, or get your own group together.</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#d7fc83]">Encuentra compañeros de tenis</p>
+            <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Buscar partido</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Busca partidos en cualquier ciudad por pista o zona, o crea tu propio grupo.</p>
           </div>
-          <Link className={button} to="/rallies?create=1">Create a rally</Link>
+          <Link className={button} to="/rallies?create=1">Crear partido</Link>
         </header>
 
         <section aria-labelledby="game-filter-heading" className="rounded-2xl border border-white/15 bg-[#141b1a] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="game-filter-heading" className="text-lg font-bold">Search games</h2>
-            {hasFilters && <button type="button" onClick={clearFilters} className={button}>Clear filters</button>}
+            <h2 id="game-filter-heading" className="text-lg font-bold">Buscar partidos</h2>
+            {hasFilters && <button type="button" onClick={clearFilters} className={button}>Borrar filtros</button>}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2" aria-label={isSpain() ? 'Filtrar por ciudad' : 'Filter by city'}>
             <span className="text-sm text-white/75">{isSpain() ? 'Ciudad' : 'City'}</span>
@@ -168,7 +168,7 @@ export function GamesDiscovery({
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]">
             <label className={label}>
-              Rally title, court or area
+              Título, pista o zona
               <span className="relative block">
                 <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-5 text-white/55" />
                 <input ref={searchField} type="search" maxLength={120} value={query} onChange={e => setQuery(e.target.value)} placeholder={isSpain() ? 'Ej. Cádiz, Sevilla' : 'e.g. Schenley, Oakland'} className={`${field} pl-9 placeholder:text-white/50`} />
@@ -298,7 +298,7 @@ export function GamesDiscovery({
         )}
 
         <p className="text-xs leading-relaxed text-white/65">
-          Distances are straight-line estimates for courts with known coordinates. Find Games uses your location on this page only.
+          Las distancias se calculan en línea recta para pistas con coordenadas conocidas. Tu ubicación solo se usa en esta página.
         </p>
       </div>
     </div>

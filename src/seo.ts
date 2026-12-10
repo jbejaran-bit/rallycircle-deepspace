@@ -25,8 +25,8 @@ import { APP_NAME } from './constants'
 declare const __DEEPSPACE_SITE_ORIGIN__: string | undefined
 
 export const seo = {
-  title: `${APP_NAME} | Tennis session organizer`,
-  description: "Plan tennis sessions, share an invite, see live RSVPs, and coordinate with your hitting partners.",
+  title: `${APP_NAME} | Organiza tus partidos de tenis`,
+  description: "Organiza partidos de tenis, encuentra pistas en España, invita a otros jugadores y confirma la asistencia en directo.",
   /** Public origin for canonical URLs, og:url, and the sitemap — no trailing
    *  slash. Replace with the custom domain once one is attached, e.g.
    *  'https://www.example.com'. */

@@ -4,35 +4,35 @@ import { ArrowDownRight, ArrowRight, CalendarDays, MapPin, Plus, Radio } from 'l
 import './landing.css'
 
 const features = [
-  { title: 'Find a game', text: 'Browse real sessions by date, area, format and skill level.', to: '/games', Icon: Radio },
-  { title: 'Explore courts', text: 'Explore tennis courts across the United States and beyond, with quick city searches.', to: '/courts', Icon: MapPin },
-  { title: 'Make a plan', text: 'Invite your group, track RSVPs and add confirmed sessions to your calendar.', to: '/rallies?create=1', Icon: CalendarDays },
+  { title: 'Buscar partido', text: 'Busca partidos reales por fecha, zona, modalidad y nivel.', to: '/games', Icon: Radio },
+  { title: 'Explorar pistas', text: 'Encuentra pistas de tenis por toda España, con búsquedas rápidas por ciudad.', to: '/courts', Icon: MapPin },
+  { title: 'Organiza un partido', text: 'Invita a tus amigos, confirma la asistencia y añade los partidos a tu calendario.', to: '/rallies?create=1', Icon: CalendarDays },
 ]
 
 export default function Home() {
   return (
     <main className="tennis-landing" data-testid="static-landing">
       <Seo {...seo} path="/" />
-      <a className="tennis-skip" href="#tennis-heading">Skip to content</a>
+      <a className="tennis-skip" href="#tennis-heading">Saltar al contenido</a>
       <header className="tennis-frame tennis-header">
-        <a href="/" className="tennis-wordmark" aria-label="RallyCircle home">
-          <span className="tennis-mark" aria-hidden="true" /> RallyCircle
+        <a href="/" className="tennis-wordmark" aria-label="Inicio de RallyCircle España">
+          <span className="tennis-mark" aria-hidden="true" /> RallyCircle España
         </a>
-        <nav aria-label="Public navigation">
-          <a href="#how-it-works" className="tennis-nav-guide">How it works</a>
-          <a href="/dashboard" className="tennis-account">My dashboard <ArrowDownRight size={16} absoluteStrokeWidth aria-hidden /></a>
+        <nav aria-label="Navegación pública">
+          <a href="#how-it-works" className="tennis-nav-guide">Cómo funciona</a>
+          <a href="/dashboard" className="tennis-account">Mi panel <ArrowDownRight size={16} absoluteStrokeWidth aria-hidden /></a>
         </nav>
       </header>
 
       <section className="tennis-frame tennis-hero" aria-labelledby="tennis-heading">
         <div className="tennis-intro">
-          <p className="tennis-eyebrow">Find your next hit</p>
-          <h1 id="tennis-heading" tabIndex={-1}>Find players.<br /><span>Play tennis.</span></h1>
-          <p>Find a court in your city, invite your hitting partners, and keep score together.</p>
+          <p className="tennis-eyebrow">Tu próximo partido empieza aquí</p>
+          <h1 id="tennis-heading" tabIndex={-1}>Encuentra jugadores.<br /><span>Juega al tenis.</span></h1>
+          <p>Encuentra una pista en tu ciudad, invita a otros tenistas y lleva el marcador en directo.</p>
           <div className="tennis-actions">
-            <a className="tennis-primary" href="/games">Find a game <ArrowRight size={19} absoluteStrokeWidth aria-hidden /></a>
-            <a className="tennis-secondary" href="/rallies?create=1"><Plus size={18} absoluteStrokeWidth aria-hidden /> Create a rally</a>
-            <a className="tennis-secondary" href="/courts"><MapPin size={18} absoluteStrokeWidth aria-hidden /> Explore courts</a>
+            <a className="tennis-primary" href="/games">Buscar partido <ArrowRight size={19} absoluteStrokeWidth aria-hidden /></a>
+            <a className="tennis-secondary" href="/rallies?create=1"><Plus size={18} absoluteStrokeWidth aria-hidden /> Crear partido</a>
+            <a className="tennis-secondary" href="/courts"><MapPin size={18} absoluteStrokeWidth aria-hidden /> Explorar pistas</a>
           </div>
         </div>
         <div className="tennis-art">
@@ -49,7 +49,7 @@ export default function Home() {
       </section>
 
       <section id="how-it-works" className="tennis-frame tennis-features" aria-labelledby="tennis-features-heading">
-        <h2 id="tennis-features-heading">From the group chat to the court.</h2>
+        <h2 id="tennis-features-heading">Del grupo de chat a la pista.</h2>
         <ul>
           {features.map(({ title, text, to, Icon }) => (
             <li key={title}>
@@ -61,15 +61,15 @@ export default function Home() {
 
       <section className="tennis-frame tennis-matchday" aria-labelledby="tennis-matchday-heading">
         <div>
-          <h2 id="tennis-matchday-heading">Play it through.</h2>
-          <p>Keep the singles or doubles score as you play. After the match, recorded players can confirm or dispute the result from the session scoreboard.</p>
+          <h2 id="tennis-matchday-heading">Disfruta del partido.</h2>
+          <p>Lleva el marcador de individuales o dobles. Al terminar, los jugadores registrados pueden confirmar o impugnar el resultado.</p>
         </div>
-        <a className="tennis-secondary" href="/dashboard">Open dashboard <ArrowRight size={18} absoluteStrokeWidth aria-hidden /></a>
+        <a className="tennis-secondary" href="/dashboard">Abrir mi panel <ArrowRight size={18} absoluteStrokeWidth aria-hidden /></a>
       </section>
       <footer className="tennis-frame tennis-footer">
-        <a href="/" className="tennis-wordmark">RallyCircle</a>
-        <a href="#how-it-works">How it works</a>
-        <a href="/privacy">Privacy and help</a>
+        <a href="/" className="tennis-wordmark">RallyCircle España</a>
+        <a href="#how-it-works">Cómo funciona</a>
+        <a href="/privacy">Privacidad y ayuda</a>
       </footer>
     </main>
   )
