@@ -5,7 +5,8 @@ import { CalendarDays, ChevronRight, LocateFixed, MapPin, Search, SlidersHorizon
 import { courts as pittsburghCourts } from '@/lib/courts'
 import { DiscoveryRsvp } from '@/components/DiscoveryRsvp'
 import { discoveryAction, filterGames, gameStatusLabel, type GameFormat, type GameSort, type KnownCourtLocation } from '@/lib/find-games'
-import { formatDistanceMiles, type LatLng } from '@/lib/geo'
+import { kmToMiles, type LatLng } from '@/lib/geo'
+import { citiesFor, cityLabel, displayDistance, isSpain } from '@/lib/regions'
 import { requestOneShotLocation } from '@/lib/location'
 import { formatSessionTime, type Level, type RallyRSVP, type RallySession, type RallyWaitlist } from '@/lib/rally'
 
@@ -61,7 +62,7 @@ export function GamesDiscovery({
   const locateButton = useRef<HTMLButtonElement>(null)
   const myConfirmedSessions = useMemo(() => new Set(rsvps.filter(row => row.data.userId === userId && row.data.status === 'going').map(row => row.data.sessionId)), [rsvps, userId])
   const queuedSessions = useMemo(() => new Set(waitlist.records.map(row => row.data.sessionId)), [waitlist.records])
-  const [knownCourts] = useState<KnownCourtLocation[]>(() => [...pittsburghCourts.map(court => ({ ...court, locality: 'Pittsburgh' })), ...loadDiscoveredCourts()])
+  const [knownCourts] = useState<KnownCourtLocation[]>(() => [...(isSpain() ? [] : pittsburghCourts.map(court => ({ ...court, locality: 'Pittsburgh' }))), ...loadDiscoveredCourts()])
   const [availability, setAvailability] = useState<'any' | 'spots' | 'waitlist'>('any')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<GameSort>('soonest')
@@ -146,24 +147,31 @@ export function GamesDiscovery({
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8 lg:py-10">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#d7fc83]">Find your hitting partners</p>
-            <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Find a game</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Find rallies in any city by court or area, or get your own group together.</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#d7fc83]">Encuentra compañeros de tenis</p>
+            <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Buscar partido</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Busca partidos en cualquier ciudad por pista o zona, o crea tu propio grupo.</p>
           </div>
-          <Link className={button} to="/rallies?create=1">Create a rally</Link>
+          <Link className={button} to="/rallies?create=1">Crear partido</Link>
         </header>
 
         <section aria-labelledby="game-filter-heading" className="rounded-2xl border border-white/15 bg-[#141b1a] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="game-filter-heading" className="text-lg font-bold">Search games</h2>
-            {hasFilters && <button type="button" onClick={clearFilters} className={button}>Clear filters</button>}
+            <h2 id="game-filter-heading" className="text-lg font-bold">Buscar partidos</h2>
+            {hasFilters && <button type="button" onClick={clearFilters} className={button}>Borrar filtros</button>}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2" aria-label={isSpain() ? 'Filtrar por ciudad' : 'Filter by city'}>
+            <span className="text-sm text-white/75">{isSpain() ? 'Ciudad' : 'City'}</span>
+            <select aria-label={isSpain() ? 'Ciudad' : 'City'} className="min-h-11 rounded-xl border border-[#738078] bg-[#0e1513] px-3 text-sm" value={citiesFor().some(city => city.city === query) ? query : ''} onChange={event => setQuery(event.target.value)}>
+              <option value="">{isSpain() ? 'Todas las ciudades' : 'All cities'}</option>
+              {citiesFor().map(city => <option key={cityLabel(city)} value={city.city}>{city.city}, {city.region}</option>)}
+            </select>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]">
             <label className={label}>
-              Rally title, court or area
+              Título, pista o zona
               <span className="relative block">
                 <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-5 text-white/55" />
-                <input ref={searchField} type="search" maxLength={120} value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. Schenley, Oakland" className={`${field} pl-9 placeholder:text-white/50`} />
+                <input ref={searchField} type="search" maxLength={120} value={query} onChange={e => setQuery(e.target.value)} placeholder={isSpain() ? 'Ej. Cádiz, Sevilla' : 'e.g. Schenley, Oakland'} className={`${field} pl-9 placeholder:text-white/50`} />
               </span>
             </label>
             <label className={label}>
@@ -213,7 +221,7 @@ export function GamesDiscovery({
                 Within distance
                 <select value={maxDistance ?? ''} disabled={!location} onChange={e => setMaxDistance(e.target.value ? Number(e.target.value) : null)} className={field}>
                   <option value="">{location ? 'Any distance' : 'Enable location first'}</option>
-                  {DISTANCE_OPTIONS.map(miles => <option key={miles} value={miles}>{miles} miles</option>)}
+                  {isSpain() ? [5, 10, 25, 50].map(km => <option key={km} value={kmToMiles(km)}>{km} km</option>) : DISTANCE_OPTIONS.map(miles => <option key={miles} value={miles}>{miles} miles</option>)}
                 </select>
               </label>
               <label className={label}>
@@ -272,7 +280,7 @@ export function GamesDiscovery({
                 <h2 className="break-words text-lg font-semibold leading-snug tracking-tight">{game.session.title}</h2>
                 <p className="mt-2 flex items-center gap-2 text-xs text-white/75"><CalendarDays size={13} aria-hidden className="shrink-0" />{formatSessionTime(game.session.startsAt)} · {game.session.level}</p>
                 <p className="mt-2 flex items-center gap-2 text-xs text-white/75"><MapPin size={13} aria-hidden className="shrink-0" /><span className="min-w-0 break-words">{game.session.court}, {game.session.location}
-                  {game.distanceMiles !== null && ` · ${formatDistanceMiles(game.distanceMiles)}`}</span>
+                  {game.distanceMiles !== null && ` · ${displayDistance(game.distanceMiles)}`}</span>
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-white/75"><Users size={14} className="text-[#d7fc83]" />{game.going} going / target {game.session.targetPlayers}{game.maybe > 0 ? ` · ${game.maybe} maybe` : ''}</span>
@@ -290,7 +298,7 @@ export function GamesDiscovery({
         )}
 
         <p className="text-xs leading-relaxed text-white/65">
-          Distances are straight-line estimates for courts with known coordinates. Find Games uses your location on this page only.
+          Las distancias se calculan en línea recta para pistas con coordenadas conocidas. Tu ubicación solo se usa en esta página.
         </p>
       </div>
     </div>

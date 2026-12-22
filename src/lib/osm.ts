@@ -55,16 +55,17 @@ export const OVERPASS_ENDPOINT = 'https://overpass-api.de/api/interpreter'
 export const NOMINATIM_ENDPOINT = 'https://nominatim.openstreetmap.org/search'
 
 /**
- * Overpass QL: tennis pitches around a point. `nwr` covers nodes, ways and
+ * Overpass QL: tennis pitches, sports centres, halls and sports clubs around a point. `nwr` covers nodes, ways and
  * relations; `out center` gives ways/relations a representative coordinate
- * (nodes carry lat/lon directly). The `sport~"tennis"` regex also matches
- * multi-sport pitches such as `sport=tennis;basketball`.
+ * (nodes carry lat/lon directly). Match tennis as a whole sport token, including
+ * multi-sport pitches such as `sport=tennis;basketball`, but not table tennis.
  */
 export function buildOverpassQuery(center: LatLng, radiusKm: number): string {
   const radiusM = Math.round(radiusKm * 1000)
   return (
     `[out:json][timeout:25];` +
-    `(nwr["leisure"="pitch"]["sport"~"tennis"](around:${radiusM},${center.lat},${center.lng}););` +
+    `(nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium)$"]["sport"~"(^|;)[ ]*tennis[ ]*(;|$)"](around:${radiusM},${center.lat},${center.lng});` +
+    `nwr["club"="sport"]["sport"~"(^|;)[ ]*tennis[ ]*(;|$)"](around:${radiusM},${center.lat},${center.lng}););` +
     `out center;`
   )
 }
@@ -113,7 +114,8 @@ function parseOverpassElement(element: OverpassElement): DiscoveredCourt | null 
     return null
   }
   const tags = element.tags
-  const name = asTag(tags, 'name') ?? 'Unnamed tennis court'
+  const isFacility = asTag(tags, 'club') === 'sport' || ['sports_centre', 'sports_hall', 'stadium'].includes(asTag(tags, 'leisure') ?? '')
+  const name = asTag(tags, 'name') ?? (isFacility ? 'Unnamed tennis facility' : 'Unnamed tennis court')
   return {
     id: `osm:${element.type}/${id}`,
     name,

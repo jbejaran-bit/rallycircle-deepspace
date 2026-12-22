@@ -4,7 +4,7 @@ import CourtDiscoveryMap from './CourtDiscoveryMap'
 import { fetchNearbyCourts, searchPlaces } from '@/lib/court-discovery-client'
 import { parseRallyPlace, serializeRallyPlace, type RallyPlace } from '@/lib/rally-place'
 import type { GeocodedPlace } from '@/lib/osm'
-import { combinePlaceChoices, placeArea, placeFromCourt, placeFromGeocoder } from '@/lib/rally-place-selection'
+import { combinePlaceChoices, nameVenueAtAddress, placeArea, placeFromCourt, placeFromGeocoder } from '@/lib/rally-place-selection'
 
 export interface RallyLocationFields { court: string; location: string; courtPlace: string }
 interface Props extends RallyLocationFields {
@@ -19,6 +19,7 @@ export default function RallyLocationField({ court, location, courtPlace, onChan
   const id = useId()
   const selected = useMemo(() => parseRallyPlace(courtPlace), [courtPlace])
   const [query, setQuery] = useState('')
+  const [venueName, setVenueName] = useState('')
   const [places, setPlaces] = useState<GeocodedPlace[]>([])
   const [origin, setOrigin] = useState<RallyPlace | null>(null)
   const [courts, setCourts] = useState<RallyPlace[]>([])
@@ -34,7 +35,7 @@ export default function RallyLocationField({ court, location, courtPlace, onChan
 
   const resetSearch = useCallback(() => {
     request.current?.abort()
-    setBusy(false); setPlaces([]); setCourts([]); setOrigin(null); setCandidate(null); setError(''); setNotice('')
+    setVenueName(''); setBusy(false); setPlaces([]); setCourts([]); setOrigin(null); setCandidate(null); setError(''); setNotice('')
   }, [])
   // A new discovery link or sample draft replaces the location from outside
   // this field. Discard an older preview and abort its pending response too.
@@ -81,7 +82,7 @@ export default function RallyLocationField({ court, location, courtPlace, onChan
       const nearby = result.courts.map(c => placeFromCourt(c, next.address)).filter((c): c is RallyPlace => c !== null)
       setCourts(nearby)
       setCandidate(current => nearby.find(court => court.id === current?.id) ?? current)
-      setNotice(result.courts.length ? 'Choose a tennis court or the searched place, then select Use this location.' : 'No tennis courts mapped within 5 km. You can confirm this place, search another area, or enter a location below.')
+      setNotice(result.courts.length ? 'Choose a tennis court or the searched place, then select Usar esta ubicación.' : 'No tennis courts mapped within 5 km. You can confirm this place, search another area, or enter a location below.')
     } catch {
       if (!controller.signal.aborted) setNotice('Nearby courts could not load. You can confirm this place or search again.')
     } finally { if (!controller.signal.aborted) setBusy(false) }
@@ -90,7 +91,9 @@ export default function RallyLocationField({ court, location, courtPlace, onChan
   function confirmLocation() {
     if (!candidate || disabled) return
     const chosen = points.find(point => point.id === candidate.id) ?? candidate
-    emit({ court: chosen.name, location: placeArea(chosen), courtPlace: serializeRallyPlace(chosen) })
+    const named = chosen.source === 'nominatim' && venueName.trim() ? nameVenueAtAddress(chosen, venueName) : chosen
+    if (!named) { setError('Enter a valid venue name, up to 100 characters.'); return }
+    emit({ court: named.name, location: placeArea(named), courtPlace: serializeRallyPlace(named) })
     resetSearch()
     setNotice('Location selected. The map pin will be saved with this rally.')
   }
@@ -101,11 +104,11 @@ export default function RallyLocationField({ court, location, courtPlace, onChan
   }
 
   return <fieldset disabled={disabled} className="min-w-0 space-y-4 rounded-xl border border-white/15 p-4">
-    <legend className="px-1 text-sm font-semibold text-white">Court location</legend>
-    <p className="text-xs leading-relaxed text-white/75">Search any city for a court, park or place. Choose a result to add a map pin, or enter a location below.</p>
+    <legend className="px-1 text-sm font-semibold text-white">Ubicación de la pista</legend>
+    <p className="text-xs leading-relaxed text-white/75">Busca una pista, un club, un parque o una dirección pública. Selecciona un resultado para guardar el punto en el mapa; si no aparece, escribe el nombre y la dirección abajo.</p>
     <div role="search" aria-label="Rally location search" className="flex flex-wrap items-end gap-2">
-      <label className="min-w-0 grow basis-48 text-sm" htmlFor={`${id}-search`}>Search courts or places
-        <input id={`${id}-search`} type="search" className={`${input} mt-1.5`} value={query} maxLength={200} autoComplete="off" placeholder="Court, park or city" onChange={event => { resetSearch(); setQuery(event.target.value) }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); void search() } }} />
+      <label className="min-w-0 grow basis-48 text-sm" htmlFor={`${id}-search`}>Buscar pistas o lugares
+        <input id={`${id}-search`} type="search" className={`${input} mt-1.5`} value={query} maxLength={200} autoComplete="off" placeholder="Pista, club o dirección" onChange={event => { resetSearch(); setQuery(event.target.value) }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); void search() } }} />
       </label>
       <button type="button" className={button} disabled={disabled || busy} onClick={() => void search()}><Search size={16} aria-hidden />{busy ? 'Searching…' : 'Search places'}</button>
     </div>
@@ -120,16 +123,17 @@ export default function RallyLocationField({ court, location, courtPlace, onChan
         {points.map((place, index) => <li key={place.id}><button type="button" aria-pressed={candidate?.id === place.id} className={`${button} w-full justify-start text-start aria-pressed:border-[#d7fc83] aria-pressed:bg-[#d7fc83]/10`} onClick={() => setCandidate(place)}><span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-xs tabular-nums">{index + 1}</span><span className="min-w-0 break-words"><span className="block">{place.name}</span><span className="block text-xs font-normal text-white/75">{index === 0 ? 'Searched place · ' : 'Tennis court · '}{place.address}</span></span></button></li>)}
       </ul>}
       <div className="space-y-2 rounded-lg bg-white/5 p-3">
-        <p className="break-words text-sm font-semibold">{candidate ? 'Preview: ' : 'Selected location: '}{preview.name}</p>
+        <p className="break-words text-sm font-semibold">{candidate ? 'Vista previa: ' : 'Ubicación seleccionada: '}{preview.name}</p>
         <p className="break-words text-xs leading-relaxed text-white/75">{preview.address}</p>
         <p className="text-xs tabular-nums text-white/75">{preview.lat.toFixed(6)}, {preview.lng.toFixed(6)}</p>
-        {candidate ? <button type="button" className={`${button} border-[#d7fc83] bg-[#d7fc83] text-[#101a13] hover:bg-[#ebffb8]`} onClick={confirmLocation}>Use this location</button>
-          : <button type="button" className={button} onClick={() => { resetSearch(); emit({ court, location, courtPlace: '' }); setNotice('Map pin removed. The court and area stay as text.') }}>Remove map pin</button>}
+        {candidate && preview.source === 'nominatim' && <label className="block text-sm">Nombre de la pista (opcional)<input maxLength={100} className={`${input} mt-1.5`} value={venueName} onChange={event => setVenueName(event.target.value)} placeholder="Ej. Club de Tenis Local" /><span className="mt-1 block text-xs text-white/65">El nombre se guarda con tu partido, no en OpenStreetMap. Usa solo direcciones de instalaciones públicas.</span></label>}
+        {candidate ? <button type="button" className={`${button} border-[#d7fc83] bg-[#d7fc83] text-[#101a13] hover:bg-[#ebffb8]`} onClick={confirmLocation}>Usar esta ubicación</button>
+          : <button type="button" className={button} onClick={() => { resetSearch(); emit({ court, location, courtPlace: '' }); setNotice('Map pin removed. The court and area stay as text.') }}>Quitar marcador</button>}
       </div>
     </div>}
     <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-      <label className="min-w-0 text-sm">Court<input required maxLength={100} className={`${input} mt-1.5`} value={court} placeholder="Court or venue name" onChange={event => changeText({ court: event.target.value })} /></label>
-      <label className="min-w-0 text-sm">Area<input required maxLength={100} className={`${input} mt-1.5`} value={location} placeholder="City or neighbourhood" onChange={event => changeText({ location: event.target.value })} /></label>
+      <label className="min-w-0 text-sm">Pista<input required maxLength={100} className={`${input} mt-1.5`} value={court} placeholder="Nombre de la pista o club" onChange={event => changeText({ court: event.target.value })} /></label>
+      <label className="min-w-0 text-sm">Zona<input required maxLength={100} className={`${input} mt-1.5`} value={location} placeholder="Dirección, ciudad o barrio" onChange={event => changeText({ location: event.target.value })} /></label>
     </div>
     <p className="text-xs leading-relaxed text-white/65">Editing the court or area removes the pin. Search data: <a className="underline underline-offset-4" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
   </fieldset>
