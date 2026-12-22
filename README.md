@@ -4,6 +4,10 @@ RallyCircle helps tennis players find a court, organize a rally, and play a matc
 
 I built RallyCircle to answer the question that gets lost in group chats: do we have enough players to play? In a doubles rally, the attendance panel shows **Doubles ready!** when it counts four distinct confirmed players.
 
+[Walkthrough](docs/reviewer-demo.md) · [Collaboration tests](tests/rally-collab.spec.ts)
+
+Court search uses OpenStreetMap. The signed-in multi-user workflow still needs live validation with authorized test accounts.
+
 ![RallyCircle landing page on desktop, captured from the running app](docs/screenshots/landing-desktop.jpg)
 
 ## Experience the core workflow
@@ -25,7 +29,12 @@ Use Node 24 and npm 11.6 or newer.
 npm ci
 npm run validate
 npm run lint
-node --test tests/*.test.mjs
+node --experimental-strip-types --test tests/*.test.mjs
+```
+
+For a first-time deploy, sign in to DeepSpace and confirm the account with `npx deepspace auth whoami`. Run `npx deepspace app init` to register the app and write its app ID into `wrangler.toml`. Set the GitHub origin before deploying so DeepSpace records GitHub as the source. Commit and push the registered configuration. Keep `.dev.vars`, CLI login state and test credentials out of Git.
+
+```sh
 npm run build
 npx playwright install chromium
 npm run test:public
