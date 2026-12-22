@@ -2,6 +2,14 @@
 
 RallyCircle helps tennis players organize practice sessions. A host publishes a session and shares a direct link. Players can RSVP, see the group update live, and use the session chat to coordinate.
 
+## Explore the US development version
+
+[Source and screenshots](https://github.com/jbejaran-bit/rallycircle-deepspace/tree/feature/rallycircle-us-expansion-20261210) · [Walkthrough](https://github.com/jbejaran-bit/rallycircle-deepspace/blob/feature/rallycircle-us-expansion-20261210/docs/reviewer-demo.md) · [Collaboration tests](https://github.com/jbejaran-bit/rallycircle-deepspace/blob/feature/rallycircle-us-expansion-20261210/tests/rally-collab.spec.ts)
+
+The US branch explores a question that comes up in doubles practice: do we have four confirmed players? It queues late arrivals, promotes the next eligible player when a spot opens and checks for conflicting score updates. Its court search uses OpenStreetMap.
+
+The instructions below describe the main branch. The US version is still in development, and its signed-in multi-user workflow needs live validation.
+
 ## Court finder
 
 The Courts tab maps three Pittsburgh tennis venues. Players can optionally sort by straight-line distance using their browser location, open the official Pittsburgh RecDesk booking portal in a new tab, and start a Rally with the selected court already filled in. RecDesk supplies permit availability and completes bookings. RallyCircle does not infer walk-on occupancy or create a reservation.
