@@ -1,7 +1,7 @@
 name: Validate RallyCircle
 on:
   push:
-    branches: [main]
+    branches: [main, review/rallycircle-integrated-release, review/rallycircle-release-attendance, review/rallycircle-reviewer-experience, review/rallycircle-cancellation-test, review/rallycircle-legacy-membership]
   pull_request:
 jobs:
   validate:
@@ -21,4 +21,8 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: RallyCircle business logic
-        run: node --experimental-strip-types --test tests/rally.test.mjs
+        run: node --experimental-strip-types --test tests/*.test.mjs
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Public browser regressions
+        run: npm run test:public

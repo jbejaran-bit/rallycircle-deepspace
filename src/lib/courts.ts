@@ -1,3 +1,12 @@
+/**
+ * Featured Pittsburgh courts — unchanged data from the existing finder
+ * (City of Pittsburgh "Courts and Rinks" dataset; RecDesk is the authority
+ * for booking). Kept verbatim so the existing tab keeps working exactly as
+ * before; general OpenStreetMap discovery is the default court finder.
+ */
+
+import { haversineMiles, type LatLng } from './geo.ts'
+
 export interface Court {
   id: string
   name: string
@@ -23,10 +32,32 @@ export function findCourt(id: string | null) {
 }
 
 export function distanceMiles(from: { lat: number; lng: number }, to: Court) {
-  const radians = Math.PI / 180
-  const latitude = (to.lat - from.lat) * radians
-  const longitude = (to.lng - from.lng) * radians
-  const a = Math.sin(latitude / 2) ** 2 +
-    Math.cos(from.lat * radians) * Math.cos(to.lat * radians) * Math.sin(longitude / 2) ** 2
-  return 3958.8 * 2 * Math.asin(Math.sqrt(Math.min(a, 1)))
+  return haversineMiles(from, to)
+}
+
+/** Keep court cards and numbered map pins in the same display order. */
+export function rankCourts(visibleCourts: Court[], location?: LatLng) {
+  return visibleCourts.map(court => ({
+    court,
+    distance: location ? distanceMiles(location, court) : undefined,
+  })).sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
+}
+
+/** Match a session's court/location text against the known Pittsburgh courts. */
+export function findKnownCourtForSession(courtName: string, location: string): Court | undefined {
+  const haystack = `${courtName} ${location}`.trim().toLowerCase()
+  if (!haystack) return undefined
+  return courts.find(court => {
+    const name = court.name.toLowerCase()
+    // Match on a distinctive fragment: "Schenley", "Highland Park", "Frick Park".
+    const fragment = name.replace(' tennis courts', '').replace(' oval', '').trim()
+    return haystack.includes(fragment) || haystack.includes(name)
+  })
+}
+
+export type { LatLng }
+
+export function matchesCourt(court: Court, query: string): boolean {
+  const searchable = `${court.name} ${court.area}`.toLocaleLowerCase('en-US')
+  return query.trim().toLocaleLowerCase('en-US').split(/\s+/u).every(term => searchable.includes(term))
 }
