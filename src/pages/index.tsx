@@ -33,6 +33,7 @@ export default function Home() {
             <a className="tennis-primary" href="/games">Find a game <ArrowRight size={19} absoluteStrokeWidth aria-hidden /></a>
             <a className="tennis-secondary" href="/rallies?create=1"><Plus size={18} absoluteStrokeWidth aria-hidden /> Create a rally</a>
             <a className="tennis-secondary" href="/courts"><MapPin size={18} absoluteStrokeWidth aria-hidden /> Explore courts</a>
+            <a className="tennis-secondary" href="/demo">Try the guest demo</a>
           </div>
         </div>
         <div className="tennis-art">

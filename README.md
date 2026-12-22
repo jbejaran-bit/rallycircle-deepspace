@@ -12,7 +12,7 @@ Court search uses OpenStreetMap. The signed-in multi-user workflow still needs l
 
 ## Experience the core workflow
 
-Follow the [60-second reviewer demo](docs/reviewer-demo.md) to discover a court, create a doubles rally, watch the fourth confirmation, and score a point. The four-account live walkthrough requires an approved disposable DeepSpace app and four test accounts; a shorter two-account path is also documented. At this review SHA, live authenticated workflows remain unverified because registering a disposable app returned `app_quota_exceeded`. The signed-out landing and sign-in gate can be explored locally.
+Follow the [60-second reviewer demo](docs/reviewer-demo.md) to discover a court, create a doubles rally, watch the fourth confirmation, and score a point. The four-account live walkthrough requires an approved disposable DeepSpace app and four test accounts; a shorter two-account path is also documented. At this review SHA, live authenticated workflows remain unverified because registering a disposable app returned `app_quota_exceeded`. The signed-out landing and sign-in gate can be explored locally. The `/demo` page is a no-account guest demo with clearly labelled sample data and a local-only RSVP/waitlist simulation; nothing there is saved or sent. Independent Vercel + Supabase hosting is designed but not deployed — see [docs/HOSTING.md](docs/HOSTING.md) for the coupling map, schema/RLS sketch, transactional RSVP design, and the owner logins/decisions still needed.
 
 ## How it works
 
