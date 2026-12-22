@@ -5,7 +5,7 @@
  * before; general OpenStreetMap discovery is the default court finder.
  */
 
-import { haversineMiles, type LatLng } from './geo'
+import { haversineMiles, type LatLng } from './geo.ts'
 
 export interface Court {
   id: string

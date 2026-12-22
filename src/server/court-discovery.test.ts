@@ -85,6 +85,23 @@ describe('GET /api/courts/nearby', () => {
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
+  it('returns the nearest 500 of a large result and preserves the total in cache', async () => {
+    const elements = Array.from({ length: 510 }, (_, i) => ({ type: 'node', id: i + 1, lat: 40.44 + (509 - i) * 0.0001, lon: -79.95, tags: { leisure: 'pitch', sport: 'tennis' } }))
+    const fetchFn = vi.fn(async () => jsonResponse({ elements }))
+    const app = buildApp({ authed: true, fetchFn })
+    const url = 'https://rallycircle.example/api/courts/nearby?lat=40.44&lng=-79.95&radiusKm=10'
+    for (const cached of [false, true]) {
+      const res = await app.request(url, {}, {})
+      const body = await res.json() as { courts: { id: string }[]; count: number; totalCount: number; cached: boolean }
+      expect(body.courts).toHaveLength(500)
+      expect(body.courts[0].id).toBe('osm:node/510')
+      expect(body.count).toBe(500)
+      expect(body.totalCount).toBe(510)
+      expect(body.cached).toBe(cached)
+    }
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+  })
+
   it('clamps an out-of-range radius instead of rejecting it', async () => {
     const fetchFn = vi.fn(async () => jsonResponse(overpassFixture))
     const app = buildApp({ authed: true, fetchFn })
