@@ -27,7 +27,7 @@ Use Node 24 and npm 11.6 or newer.
 npm ci
 npm run validate
 npm run lint
-node --test tests/rally.test.mjs
+node --experimental-strip-types --test tests/rally.test.mjs
 ```
 
 For a first-time deploy, sign in to DeepSpace and confirm the account with `npx deepspace auth whoami`. Run `npx deepspace app init` to register the app and write its app ID into `wrangler.toml`. Set the GitHub origin before deploying so DeepSpace records GitHub as the source. Commit and push the registered configuration. Keep `.dev.vars`, CLI login state and test credentials out of Git.
