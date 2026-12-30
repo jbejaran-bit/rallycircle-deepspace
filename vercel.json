@@ -1,0 +1,20 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "buildCommand": "npm run build",
+    "framework": "vite",
+    "outputDirectory": "dist/client",
+    "rewrites": [
+        {
+            "destination": "/demo.html",
+            "source": "/demo"
+        },
+        {
+            "destination": "/privacy.html",
+            "source": "/privacy"
+        },
+        {
+            "destination": "/_spa.html",
+            "source": "/((?!api/).*)"
+        }
+    ]
+}

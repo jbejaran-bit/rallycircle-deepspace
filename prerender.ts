@@ -57,6 +57,12 @@ interface Entry {
  */
 function siteOrigin(): string {
   if (process.env.DEEPSPACE_SITE_ORIGIN) return process.env.DEEPSPACE_SITE_ORIGIN
+  // Vercel builds set this to the production domain (no scheme), e.g.
+  // rallycircle.vercel.app. Canonical URLs/sitemap must point at the host
+  // actually serving the static output, not the DeepSpace origin.
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  }
   const name = /^name\s*=\s*"([^"]+)"/m.exec(readFileSync(join(appDir, 'wrangler.toml'), 'utf8'))?.[1]
   return name ? `https://${name}.app.space` : 'http://localhost'
 }
