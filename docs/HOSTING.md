@@ -1,13 +1,24 @@
-# Independent hosting plan: Vercel + Supabase (preparation only)
+# Independent hosting plan: Vercel + Supabase
 
-Status: **plan + guest demo only. Nothing is deployed, no accounts exist, and
-no real data has been moved.** The live app remains the DeepSpace deployment
-(`wrangler.toml` app identity, `worker.ts` on Cloudflare Workers). This
-document is the design for hosting RallyCircle independently on free tiers
-when the owner creates the accounts listed under
-[Decisions and logins needed](#decisions-and-logins-needed-from-the-owner).
-Until the verification gates at the end pass on the new host, the old host
-stays up and stays canonical.
+Status: **Vercel + Supabase free projects exist (created 2026-12-29);
+guest demo deployment in progress; no real data has been moved and no
+Supabase schema exists yet.** The live app remains the DeepSpace deployment
+(`wrangler.toml` app identity, `worker.ts` on Cloudflare Workers). Until
+the verification gates at the end pass on the new host, the old host stays
+up and stays canonical.
+
+Vercel serving note: `npm run build` is the DeepSpace/Cloudflare build —
+it emits the Worker bundle under `dist/<app>/` and the static client
+(prerendered `/`, `/privacy`, `/demo`, plus `_spa.html`) under
+`dist/client/`. Vercel's default output directory `dist/` therefore has
+no `index.html` and every route 404s. `vercel.json` fixes this without
+changing the build: it points Vercel at `dist/client`, rewrites `/demo`
+and `/privacy` to their prerendered files, and falls back to `_spa.html`
+for client routes (excluding `/api/*`, which must 404 honestly until a
+backend exists on this host). On Vercel, `prerender.ts` takes the
+canonical origin from `VERCEL_PROJECT_PRODUCTION_URL`. Authenticated app
+routes are NOT functional on Vercel yet — they need the Supabase data
+layer below; only the public pages and the backend-free guest demo are.
 
 Already done in-repo (no logins required):
 
